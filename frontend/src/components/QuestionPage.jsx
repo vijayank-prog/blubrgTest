@@ -1,0 +1,240 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Clock, ArrowLeft, ArrowRight } from 'lucide-react';
+import { testData } from '../data/mockData';
+
+const QuestionPage = ({ 
+  questionIndex, 
+  onBack, 
+  onNext, 
+  onFinish, 
+  onClose,
+  isTimed,
+  answers,
+  setAnswers,
+  timeRemaining,
+  setTimeRemaining
+}) => {
+  const question = testData.questions[questionIndex];
+  const totalQuestions = testData.totalQuestions;
+  const isLastQuestion = questionIndex === totalQuestions - 1;
+  const isFirstQuestion = questionIndex === 0;
+  
+  const currentAnswer = answers[questionIndex] || { mostEffective: null, leastEffective: null };
+  
+  const canProceed = currentAnswer.mostEffective !== null && currentAnswer.leastEffective !== null;
+
+  // Format time as MM:SS
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Timer effect
+  useEffect(() => {
+    if (!isTimed) return;
+    
+    const timer = setInterval(() => {
+      setTimeRemaining((prev) => {
+        if (prev <= 0) {
+          clearInterval(timer);
+          onFinish();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isTimed, setTimeRemaining, onFinish]);
+
+  const handleSelection = (type, value) => {
+    const newAnswer = { ...currentAnswer };
+    
+    // If selecting the same value for different type, swap them
+    if (type === 'mostEffective') {
+      if (newAnswer.leastEffective === value) {
+        newAnswer.leastEffective = null;
+      }
+      newAnswer.mostEffective = value;
+    } else {
+      if (newAnswer.mostEffective === value) {
+        newAnswer.mostEffective = null;
+      }
+      newAnswer.leastEffective = value;
+    }
+    
+    setAnswers({
+      ...answers,
+      [questionIndex]: newAnswer
+    });
+  };
+
+  const RadioButton = ({ selected, onClick, label }) => (
+    <button
+      onClick={onClick}
+      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
+        selected 
+          ? 'border-[#00838f] bg-[#00838f] text-white' 
+          : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400'
+      }`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#f0f0f0]">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-gray-800">
+            {testData.title}
+          </h1>
+          
+          {/* Timer */}
+          <div className="flex items-center gap-2 text-gray-600">
+            <Clock className="w-5 h-5" />
+            <span className="font-mono text-lg">
+              {isTimed ? formatTime(timeRemaining) : '--:--'}
+            </span>
+          </div>
+          
+          {/* Question counter and Close */}
+          <div className="flex items-center gap-4">
+            <span className="text-gray-600">
+              Question <strong>{questionIndex + 1}</strong> of {totalQuestions}
+            </span>
+            <button
+              onClick={onClose}
+              className="px-4 py-2 border-2 border-[#00838f] text-[#00838f] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto p-6">
+        <div className="flex gap-6">
+          {/* Left Column - Scenario and Options */}
+          <div className="flex-1">
+            {/* Scenario */}
+            <div className="bg-white rounded-lg p-6 mb-6 shadow-sm">
+              <p className="text-gray-700 leading-relaxed">
+                {question.scenario}
+              </p>
+            </div>
+
+            {/* Answer Options Grid */}
+            <div className="grid grid-cols-2 gap-4">
+              {Object.entries(question.options).map(([key, value]) => (
+                <div
+                  key={key}
+                  className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm"
+                >
+                  <div className="px-4 py-2 border-b border-gray-100">
+                    <span className="text-[#00838f] font-semibold">{key}</span>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-gray-700 text-sm leading-relaxed">
+                      {value}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column - Selection Panel */}
+          <div className="w-80">
+            {/* Instructions */}
+            <div className="bg-[#e3f2fd] border border-[#90caf9] rounded-lg p-4 mb-6">
+              <div className="flex gap-2">
+                <div className="w-5 h-5 rounded-full bg-[#2196f3] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">i</span>
+                </div>
+                <p className="text-sm text-gray-700">
+                  Choose one <strong>most effective</strong> and one <strong>least effective</strong> action to take in response to the situation. Please make sure you've selected one of each before moving on.
+                </p>
+              </div>
+            </div>
+
+            {/* Most Effective Selection */}
+            <div className="mb-6">
+              <h3 className="font-medium text-gray-700 mb-3">Most effective</h3>
+              <div className="flex gap-3">
+                {['A', 'B', 'C', 'D'].map((option) => (
+                  <RadioButton
+                    key={`most-${option}`}
+                    selected={currentAnswer.mostEffective === option}
+                    onClick={() => handleSelection('mostEffective', option)}
+                    label={option}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Least Effective Selection */}
+            <div className="mb-8">
+              <h3 className="font-medium text-gray-700 mb-3">Least effective</h3>
+              <div className="flex gap-3">
+                {['A', 'B', 'C', 'D'].map((option) => (
+                  <RadioButton
+                    key={`least-${option}`}
+                    selected={currentAnswer.leastEffective === option}
+                    onClick={() => handleSelection('leastEffective', option)}
+                    label={option}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex gap-3 justify-end">
+              {!isFirstQuestion && (
+                <button
+                  onClick={onBack}
+                  className="flex items-center gap-2 px-4 py-2 border-2 border-[#00838f] text-[#00838f] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back
+                </button>
+              )}
+              
+              {isLastQuestion ? (
+                <button
+                  onClick={onFinish}
+                  disabled={!canProceed}
+                  className={`px-6 py-2 font-medium rounded transition-colors ${
+                    canProceed
+                      ? 'bg-[#00838f] text-white hover:bg-[#006064]'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  Finish
+                </button>
+              ) : (
+                <button
+                  onClick={onNext}
+                  disabled={!canProceed}
+                  className={`flex items-center gap-2 px-4 py-2 font-medium rounded transition-colors ${
+                    canProceed
+                      ? 'bg-[#00838f] text-white hover:bg-[#006064]'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  Next
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QuestionPage;
