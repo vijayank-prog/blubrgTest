@@ -18,6 +18,41 @@ function TestFlow() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const hasSubmittedRef = useRef(false);
   const tabSwitchTimeoutRef = useRef(null);
+  const candidateRef = useRef(null);
+  const answersRef = useRef({});
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    candidateRef.current = candidate;
+  }, [candidate]);
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  // Auto submit function using refs to avoid stale closures
+  const doAutoSubmit = useCallback(async () => {
+    if (hasSubmittedRef.current || !candidateRef.current) return;
+    hasSubmittedRef.current = true;
+    setIsSubmitting(true);
+
+    try {
+      await fetch(`${BACKEND_URL}/api/test/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          candidate_id: candidateRef.current.id,
+          answers: answersRef.current,
+          auto_submitted: true
+        })
+      });
+    } catch (err) {
+      console.error('Auto-submit failed:', err);
+    }
+
+    setCurrentView('finish');
+    setIsSubmitting(false);
+  }, []);
 
   // Fetch questions from backend
   useEffect(() => {
@@ -44,7 +79,7 @@ function TestFlow() {
         // User switched tabs - start 5 second countdown
         tabSwitchTimeoutRef.current = setTimeout(() => {
           if (!hasSubmittedRef.current) {
-            handleAutoSubmit();
+            doAutoSubmit();
           }
         }, 5000);
       } else {
@@ -60,7 +95,7 @@ function TestFlow() {
       // Window lost focus
       tabSwitchTimeoutRef.current = setTimeout(() => {
         if (!hasSubmittedRef.current) {
-          handleAutoSubmit();
+          doAutoSubmit();
         }
       }, 5000);
     };
@@ -85,33 +120,11 @@ function TestFlow() {
         clearTimeout(tabSwitchTimeoutRef.current);
       }
     };
-  }, [currentView, answers, candidate]);
-
-  const handleAutoSubmit = useCallback(async () => {
-    if (hasSubmittedRef.current || !candidate) return;
-    hasSubmittedRef.current = true;
-    setIsSubmitting(true);
-
-    try {
-      await fetch(`${BACKEND_URL}/api/test/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          candidate_id: candidate.id,
-          answers: answers,
-          auto_submitted: true
-        })
-      });
-    } catch (err) {
-      console.error('Auto-submit failed:', err);
-    }
-
-    setCurrentView('finish');
-    setIsSubmitting(false);
-  }, [candidate, answers]);
+  }, [currentView, doAutoSubmit]);
 
   const handleStart = async (candidateData) => {
     setCandidate(candidateData);
+    candidateRef.current = candidateData;
     
     // Record test start time
     try {
@@ -127,6 +140,7 @@ function TestFlow() {
     setCurrentView('test');
     setCurrentQuestionIndex(0);
     setAnswers({});
+    answersRef.current = {};
     setTimeRemaining(10 * 60);
     hasSubmittedRef.current = false;
   };
@@ -144,7 +158,7 @@ function TestFlow() {
   };
 
   const handleFinish = useCallback(async () => {
-    if (hasSubmittedRef.current || !candidate) return;
+    if (hasSubmittedRef.current || !candidateRef.current) return;
     hasSubmittedRef.current = true;
 
     try {
@@ -152,8 +166,8 @@ function TestFlow() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          candidate_id: candidate.id,
-          answers: answers,
+          candidate_id: candidateRef.current.id,
+          answers: answersRef.current,
           auto_submitted: false
         })
       });
@@ -162,15 +176,22 @@ function TestFlow() {
     }
 
     setCurrentView('finish');
-  }, [candidate, answers]);
+  }, []);
 
   const handleRestart = () => {
     setCurrentView('registration');
     setCandidate(null);
+    candidateRef.current = null;
     setCurrentQuestionIndex(0);
     setAnswers({});
+    answersRef.current = {};
     setTimeRemaining(10 * 60);
     hasSubmittedRef.current = false;
+  };
+
+  const handleSetAnswers = (newAnswers) => {
+    setAnswers(newAnswers);
+    answersRef.current = newAnswers;
   };
 
   if (questions.length === 0) {
@@ -194,12 +215,12 @@ function TestFlow() {
           onBack={handleBack}
           onNext={handleNext}
           onFinish={handleFinish}
-          onClose={handleAutoSubmit}
+          onClose={doAutoSubmit}
           answers={answers}
-          setAnswers={setAnswers}
+          setAnswers={handleSetAnswers}
           timeRemaining={timeRemaining}
           setTimeRemaining={setTimeRemaining}
-          onTimeUp={handleAutoSubmit}
+          onTimeUp={doAutoSubmit}
         />
       )}
       
