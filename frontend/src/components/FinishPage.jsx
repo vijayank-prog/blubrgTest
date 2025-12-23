@@ -6,8 +6,20 @@ const FinishPage = ({ answers, onRestart, questions, autoSubmitted }) => {
   const answeredQuestions = Object.keys(answers).length;
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-sm max-w-xl w-full p-8 text-center">
+    <div className="min-h-screen bg-[#f5f5f5] flex flex-col">
+      {/* Header with centered logo */}
+      <div className="bg-black py-3">
+        <div className="flex justify-center">
+          <img 
+            src="https://customer-assets.emergentagent.com/job_situation-test-ui/artifacts/cby1thqq_logo21.webp" 
+            alt="BluBridge Logo" 
+            className="h-10"
+          />
+        </div>
+      </div>
+      
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div className="bg-white rounded-lg shadow-sm max-w-xl w-full p-8 text-center">
         {/* Icon */}
         <div className="flex justify-center mb-6">
           {autoSubmitted ? (
