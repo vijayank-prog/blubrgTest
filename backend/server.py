@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
@@ -85,14 +85,14 @@ class CandidateResponse(BaseModel):
 
 class QuestionCreate(BaseModel):
     scenario: str
-    options: dict  # {"A": "...", "B": "...", "C": "...", "D": "..."}
+    options: List[str]  # Changed from dict to list of strings
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     scenario: str
-    options: dict
+    options: List[str]  # List of answer options without correct marking
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class QuestionResponse(BaseModel):
@@ -100,7 +100,7 @@ class QuestionResponse(BaseModel):
     
     id: str
     scenario: str
-    options: dict
+    options: List[str]
 
 class TestSubmission(BaseModel):
     candidate_id: str
@@ -109,6 +109,71 @@ class TestSubmission(BaseModel):
 
 class TestStart(BaseModel):
     candidate_id: str
+
+# ============ Default Questions from Document ============
+
+DEFAULT_QUESTIONS = [
+    {
+        "id": "q1",
+        "scenario": "You are working as a graduate trainee in a large bank. While undertaking your placement with the customer service team, you take a call from an upset client. He is claiming that he was expecting a refund on some banking fees he was wrongly charged for, but he has not received them yet. He explains that a colleague of yours promised the refund would be in his account today, but the money has not arrived. He is getting more upset and is raising his voice. What would you say to him?",
+        "options": [
+            "\"Let me check with the colleague you mentioned about what the situation is. If you can hold it for a couple of minutes I will speak to them and will be back with you in no time.\"",
+            "\"I am sure there is a logical explanation for this. If you give me your details I will look into it for you.\"",
+            "\"I will do all I can to help you with this issue. If you give me your account details, I will investigate what has happened here.\"",
+            "\"Sir, I can hear that you are really upset, but I need you to calm down so that I can help you.\""
+        ]
+    },
+    {
+        "id": "q2",
+        "scenario": "You recently submitted a paper to an upcoming professional conference that will be attended by many people from your industry and from universities globally. You have attended the conference in the past and you know it is highly regarded in the industry. The paper is a summary of some very complex research you have been undertaking with key findings that you believe people will find very interesting and useful. Upon learning that it has been accepted, your manager asks you to think about how you will present your findings in order to make the biggest impact. You only have a short time slot for your presentation. How would you respond?",
+        "options": [
+            "Say that you will spend a small amount of time introducing your approach to the research, but will mainly discuss your key findings and conclusions.",
+            "Say that you intend to use a lot of graphics and images to try and draw out a handful of key messages.",
+            "Say that you intend to create a presentation that mirrors the wider research paper that you wrote with similar section headers.",
+            "Ask your manager what they think would be the best approach to use based on their experience."
+        ]
+    },
+    {
+        "id": "q3",
+        "scenario": "As part of your graduate training scheme with a large energy company, you have been undertaking a variety of placements with different departments in the business. You are close to finishing a really successful placement in the Procurement team and will be moving onto the Finance team in a week's time. At lunchtime, a colleague from Procurement, who you have become quite close to, takes you aside and warns you that there are a number of people in the Finance team who she has had problems with in the past. She says that there are people in Finance who are not to be trusted in her view and that you would be better off avoiding them if you can. What would you say?",
+        "options": [
+            "\"I don't think it is appropriate for you to talk about people in this manner and I'm afraid it's probably best if we end this conversation now.\"",
+            "\"What are you basing that opinion on? Could it be that you misinterpreted their actions or intentions towards you?\"",
+            "\"What makes you think they can't be trusted? What advice can you offer about how to work with them?\"",
+            "\"Thanks for flagging that but it's probably better if I go there with an open mind rather than having preconceptions about my future colleagues.\""
+        ]
+    },
+    {
+        "id": "q4",
+        "scenario": "Your position as a graduate trainee with a global bank means that you are currently working in a high street branch. Your manager has asked you to consider what would you recommend to increase business development opportunities within the branch. There are several initiatives put in place recently that offer solutions tailored for small/medium businesses (SMEs), but the team of branch assistants have had little success when discussing the packages with customers who use the bank. The team has undergone training on these solutions and other branches seem to be successfully marketing them to SMEs in their area. The team in your branch has direct responsibility for sales of this nature and their individual targets reflect this. What would you do?",
+        "options": [
+            "Offer to run another briefing on the solutions on offer for the branch members who are speaking to customers about them.",
+            "Suggest that you could spend a few days calling local businesses to discuss the offer with them and to try and close some sales yourself in that way.",
+            "Suggest to your manager that you arrange a free networking/business development event for key local businesses one evening at a nearby hotel.",
+            "Speak to colleagues in the more successful branches and ask them what they are doing that is proving to be so successful in relation to these initiatives."
+        ]
+    },
+    {
+        "id": "q5",
+        "scenario": "Whilst working as a graduate trainee at a small consulting firm, you have noticed that there is a lot of useful research that is conducted in-house and on behalf of clients. You can see that this would benefit colleagues and clients alike in many ways, but currently there isn't an obvious way to disseminate the knowledge. You bring this to the attention of your manager and she suggests that you give this some thought and propose a way to improve practice. What would you do?",
+        "options": [
+            "Suggest that you set up a webinar every 6 months where key people from the organization are invited to share the findings from their recent research with other employees.",
+            "Suggest that the company could set up a 'Research Forum' whose remit is to ensure the successful sharing of research across the business with representatives from all relevant departments.",
+            "Suggest that the company runs a 2-day internal conference annually which has a direct focus on sharing research findings with all employees.",
+            "Suggest that an area is created on the company intranet where people are encouraged to upload the research that they undertake."
+        ]
+    },
+    {
+        "id": "q6",
+        "scenario": "You are working in a department store. A customer approaches you to ask about a particular item they are looking for. This item was stocked in the store previously. However, it was very popular and may be sold out, but the customer is adamant that they want this item. What do you do?",
+        "options": [
+            "Check on the store system to see if the item is in stock and apologize if it isn't.",
+            "Check on the system to see if the item is in stock. If it isn't, try to find an alternative item similar to what the customer is looking for.",
+            "Give the customer a generic area to look and hope that they find what they're looking for.",
+            "Tell the customer that you don't have the product as it is more than likely sold out."
+        ]
+    }
+]
 
 # ============ Helper Functions ============
 
@@ -125,6 +190,15 @@ def str_to_datetime(s):
     if isinstance(s, datetime):
         return s
     return datetime.fromisoformat(s.replace('Z', '+00:00'))
+
+async def ensure_default_questions():
+    """Seed default questions if none exist"""
+    count = await db.questions.count_documents({})
+    if count == 0:
+        for q in DEFAULT_QUESTIONS:
+            q['created_at'] = datetime_to_str(datetime.now(timezone.utc))
+            await db.questions.insert_one(q)
+        logger.info(f"Seeded {len(DEFAULT_QUESTIONS)} default questions")
 
 # ============ Public Routes ============
 
@@ -196,74 +270,8 @@ async def submit_test(input: TestSubmission):
 # Get questions (public)
 @api_router.get("/questions", response_model=List[QuestionResponse])
 async def get_questions():
+    await ensure_default_questions()
     questions = await db.questions.find({}, {"_id": 0}).to_list(100)
-    
-    if len(questions) == 0:
-        # Return default questions if none exist
-        default_questions = [
-            {
-                "id": "q1",
-                "scenario": "You are a new employee in a marketing team. Your manager has assigned you a task with a tight deadline, but you realize you don't fully understand what is expected. Several team members seem busy with their own work. How would you respond?",
-                "options": {
-                    "A": "Start working on the task based on your best interpretation and hope it meets expectations.",
-                    "B": "Approach your manager politely to ask for clarification on the task requirements and expected outcomes.",
-                    "C": "Wait until a team member becomes available and ask them to explain what your manager wants.",
-                    "D": "Send an email to your manager asking for written clarification to ensure you have a record of the requirements."
-                }
-            },
-            {
-                "id": "q2",
-                "scenario": "You recently submitted a paper to an upcoming professional conference that will be attended by many people from your industry and from universities globally. You have attended the conference in the past and you know it is highly regarded in the industry. The paper is a summary of some very complex research you have been undertaking with key findings that you believe people will find very interesting and useful. Upon learning that it has been accepted, your manager asks you to think about how you will present your findings in order to make the biggest impact. You only have a short time slot for your presentation. How would you respond?",
-                "options": {
-                    "A": "Say that you intend to use a lot of graphics and images to try and draw out a handful of key messages.",
-                    "B": "Say that you will spend a small amount of time introducing your approach to the research, but will mainly discuss your key findings and conclusions.",
-                    "C": "Say that you intend to create a presentation that mirrors the wider research paper that you wrote with similar section headers.",
-                    "D": "Ask your manager what they think would be the best approach to use based on their experience."
-                }
-            },
-            {
-                "id": "q3",
-                "scenario": "You are working on a group project with four colleagues. One team member has been consistently missing deadlines and not attending meetings. This is affecting the project timeline and team morale. The project is due in two weeks. How would you respond?",
-                "options": {
-                    "A": "Report the colleague's behavior directly to your supervisor without discussing it with them first.",
-                    "B": "Have a private conversation with the colleague to understand if there are any underlying issues and offer support.",
-                    "C": "Redistribute their work among the remaining team members to ensure the project stays on track.",
-                    "D": "Bring up the issue in the next team meeting so everyone can discuss it together."
-                }
-            },
-            {
-                "id": "q4",
-                "scenario": "You notice that a new process implemented by management is causing significant delays in your department's workflow. Your colleagues are frustrated, but no one has raised the issue formally. You have some ideas for improvements. How would you respond?",
-                "options": {
-                    "A": "Continue following the new process exactly as instructed and wait for management to notice the issues.",
-                    "B": "Document the specific problems and your proposed solutions, then request a meeting with your manager to discuss them.",
-                    "C": "Start implementing your own modifications to the process to make your work more efficient.",
-                    "D": "Discuss your concerns with colleagues and collectively decide to approach management as a group."
-                }
-            },
-            {
-                "id": "q5",
-                "scenario": "A client has sent an urgent email requesting information that you don't have access to. Your manager, who would normally handle this, is in meetings all day and unreachable. The client has emphasized that they need a response within the hour. How would you respond?",
-                "options": {
-                    "A": "Wait for your manager to become available and ask them to respond to the client as soon as possible.",
-                    "B": "Reply to the client explaining that your manager is unavailable and provide a realistic timeframe for when they can expect a response.",
-                    "C": "Try to find someone else in the company who might have the information and coordinate a response.",
-                    "D": "Attempt to gather what information you can and send a partial response to the client."
-                }
-            },
-            {
-                "id": "q6",
-                "scenario": "You are working in a department store. A customer approaches you to ask about a particular item they are looking for. This item was stocked in store previously. However, it was very popular and may be sold out, but the customer is adamant that they want this item. What do you do?",
-                "options": {
-                    "A": "Tell the customer that you don't have the product as it is more than likely sold out.",
-                    "B": "Check on the store system to see if the item is in stock and apologize if it isn't.",
-                    "C": "Check on the system to see if the item is in stock. If it isn't, try to find an alternative item similar to what the customer is looking for.",
-                    "D": "Give the customer a generic area to look and hope that they find what they're looking for."
-                }
-            }
-        ]
-        return default_questions
-    
     return questions
 
 # ============ Admin Routes ============
@@ -304,6 +312,24 @@ async def get_candidates(
     candidates = await db.candidates.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
     return candidates
+
+# Get single candidate with details (admin)
+@api_router.get("/admin/candidates/{candidate_id}")
+async def get_candidate_detail(candidate_id: str, credentials: HTTPBasicCredentials = Depends(security)):
+    verify_admin(credentials)
+    
+    candidate = await db.candidates.find_one({"id": candidate_id}, {"_id": 0})
+    
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    
+    # Get all questions to map with answers
+    questions = await db.questions.find({}, {"_id": 0}).to_list(100)
+    
+    return {
+        "candidate": candidate,
+        "questions": questions
+    }
 
 # Export candidates to CSV
 @api_router.get("/admin/candidates/export")
@@ -407,6 +433,7 @@ async def delete_question(question_id: str, credentials: HTTPBasicCredentials = 
 async def get_admin_questions(credentials: HTTPBasicCredentials = Depends(security)):
     verify_admin(credentials)
     
+    await ensure_default_questions()
     questions = await db.questions.find({}, {"_id": 0}).to_list(100)
     return questions
 
@@ -427,6 +454,10 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    await ensure_default_questions()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
