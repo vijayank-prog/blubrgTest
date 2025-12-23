@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, Save, X } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -15,7 +15,7 @@ const QuestionsPanel = ({ credentials }) => {
 
   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
 
-  const fetchQuestions = async () => {
+  const fetchQuestions = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch(`${BACKEND_URL}/api/admin/questions`, {
@@ -31,11 +31,11 @@ const QuestionsPanel = ({ credentials }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [authHeader]);
 
   useEffect(() => {
     fetchQuestions();
-  }, []);
+  }, [fetchQuestions]);
 
   const handleAdd = async () => {
     try {
