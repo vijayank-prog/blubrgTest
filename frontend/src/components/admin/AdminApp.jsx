@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminLogin from './AdminLogin';
 import AdminDashboard from './AdminDashboard';
 
@@ -11,7 +10,8 @@ const AdminApp = () => {
     // Check if credentials exist in session storage
     const storedCreds = sessionStorage.getItem('adminCredentials');
     if (storedCreds) {
-      setCredentials(JSON.parse(storedCreds));
+      const parsedCreds = JSON.parse(storedCreds);
+      setCredentials(parsedCreds);
       setIsAuthenticated(true);
     }
   }, []);
