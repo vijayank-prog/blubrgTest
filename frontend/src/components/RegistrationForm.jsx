@@ -9,25 +9,46 @@ const RegistrationForm = ({ onStart }) => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    
+    // For phone field, only allow numeric input
+    if (name === 'phone') {
+      const numericValue = value.replace(/\D/g, '');
+      setFormData({
+        ...formData,
+        [name]: numericValue
+      });
+      // Clear phone error when typing
+      if (phoneError) setPhoneError('');
+    } else {
+      setFormData({
+        ...formData,
+        [name]: value
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Validate all fields
-    if (!formData.name.trim() || !formData.email.trim() || !formData.register_number.trim() || !formData.phone.trim()) {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
       setError('Please fill in all fields');
+      return;
+    }
+
+    // Validate phone number is exactly 10 digits
+    if (formData.phone.length !== 10) {
+      setPhoneError('Mobile number must be exactly 10 digits');
       return;
     }
 
     setLoading(true);
     setError('');
+    setPhoneError('');
 
     try {
       const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -36,7 +57,10 @@ const RegistrationForm = ({ onStart }) => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          register_number: formData.register_number || formData.phone // Use phone as register number if empty
+        })
       });
 
       if (!response.ok) {
@@ -55,6 +79,17 @@ const RegistrationForm = ({ onStart }) => {
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
+      {/* Header with centered logo */}
+      <div className="bg-black py-3">
+        <div className="flex justify-center">
+          <img 
+            src="https://customer-assets.emergentagent.com/job_situation-test-ui/artifacts/cby1thqq_logo21.webp" 
+            alt="BluBridge Logo" 
+            className="h-10"
+          />
+        </div>
+      </div>
+
       {/* Main content */}
       <div className="flex-1 flex items-start justify-center pt-6 px-4">
         <div className="w-full max-w-2xl bg-white rounded-lg border border-gray-200 p-8">
