@@ -87,6 +87,7 @@ const FinishPage = ({ answers, onRestart, questions, autoSubmitted }) => {
         <p className="text-gray-500 text-sm">
           You may close this window now.
         </p>
+        </div>
       </div>
     </div>
   );
