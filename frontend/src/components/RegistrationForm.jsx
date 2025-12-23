@@ -139,7 +139,7 @@ const RegistrationForm = ({ onStart }) => {
               />
             </div>
 
-            <div>
+            {/* <div>
               <label className="block text-gray-700 text-sm mb-1">Register Number</label>
               <input
                 type="text"
@@ -149,7 +149,7 @@ const RegistrationForm = ({ onStart }) => {
                 placeholder="Register Number"
                 className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:border-[#00acc1]"
               />
-            </div>
+            </div> */}
 
             <div>
               <label className="block text-gray-700 text-sm mb-1">Phone</label>
