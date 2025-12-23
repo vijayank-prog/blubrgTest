@@ -80,7 +80,7 @@ const RegistrationForm = ({ onStart }) => {
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
       {/* Header with centered logo */}
-      <div className="bg-black py-3">
+      <div className="py-3">
         <div className="flex justify-center">
           <img 
             src="https://customer-assets.emergentagent.com/job_situation-test-ui/artifacts/cby1thqq_logo21.webp" 
