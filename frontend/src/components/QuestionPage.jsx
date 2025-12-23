@@ -153,12 +153,12 @@ const QuestionPage = ({
           {/* Right Column - Selection Panel */}
           <div className="w-80">
             {/* Instructions */}
-            <div className="bg-[#e3f2fd] border border-[#90caf9] rounded-lg p-4 mb-6">
-              <div className="flex gap-2">
+            <div className="bg-[#e3f2fd] border border-[#bbdefb] rounded p-4 mb-6">
+              <div className="flex gap-3">
                 <div className="w-5 h-5 rounded-full bg-[#2196f3] flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span className="text-white text-xs font-bold">i</span>
                 </div>
-                <p className="text-sm text-gray-700">
+                <p className="text-sm text-gray-700 leading-relaxed">
                   Choose one <strong>most effective</strong> and one <strong>least effective</strong> action to take in response to the situation. Please make sure you've selected one of each before moving on.
                 </p>
               </div>
@@ -167,7 +167,7 @@ const QuestionPage = ({
             {/* Most Effective Selection */}
             <div className="mb-6">
               <h3 className="font-medium text-gray-700 mb-3">Most effective</h3>
-              <div className="flex gap-3">
+              <div className="flex gap-2">
                 {['A', 'B', 'C', 'D'].map((option) => (
                   <RadioButton
                     key={`most-${option}`}
@@ -182,7 +182,7 @@ const QuestionPage = ({
             {/* Least Effective Selection */}
             <div className="mb-8">
               <h3 className="font-medium text-gray-700 mb-3">Least effective</h3>
-              <div className="flex gap-3">
+              <div className="flex gap-2">
                 {['A', 'B', 'C', 'D'].map((option) => (
                   <RadioButton
                     key={`least-${option}`}
@@ -199,7 +199,7 @@ const QuestionPage = ({
               {!isFirstQuestion && (
                 <button
                   onClick={onBack}
-                  className="flex items-center gap-2 px-4 py-2 border-2 border-[#00838f] text-[#00838f] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 border-2 border-[#00acc1] text-[#00acc1] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Back
@@ -210,9 +210,9 @@ const QuestionPage = ({
                 <button
                   onClick={onFinish}
                   disabled={!canProceed}
-                  className={`px-6 py-2 font-medium rounded transition-colors ${
+                  className={`px-6 py-2.5 font-medium rounded transition-colors ${
                     canProceed
-                      ? 'bg-[#00838f] text-white hover:bg-[#006064]'
+                      ? 'bg-[#00acc1] text-white hover:bg-[#0097a7]'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
@@ -222,9 +222,9 @@ const QuestionPage = ({
                 <button
                   onClick={onNext}
                   disabled={!canProceed}
-                  className={`flex items-center gap-2 px-4 py-2 font-medium rounded transition-colors ${
+                  className={`flex items-center gap-2 px-5 py-2.5 font-medium rounded transition-colors ${
                     canProceed
-                      ? 'bg-[#00838f] text-white hover:bg-[#006064]'
+                      ? 'bg-[#00acc1] text-white hover:bg-[#0097a7]'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
