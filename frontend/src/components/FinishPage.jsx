@@ -13,7 +13,7 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f0f0f0] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center p-4">
       <div className="bg-white rounded-lg shadow-sm max-w-xl w-full p-8 text-center">
         {/* Success Icon */}
         <div className="flex justify-center mb-6">
@@ -61,7 +61,7 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
               return (
                 <React.Fragment key={index}>
                   <div className="text-gray-800">Q{index + 1}</div>
-                  <div className="text-[#00838f] font-medium">{answer.mostEffective || '-'}</div>
+                  <div className="text-[#00acc1] font-medium">{answer.mostEffective || '-'}</div>
                   <div className="text-[#e65100] font-medium">{answer.leastEffective || '-'}</div>
                 </React.Fragment>
               );
@@ -72,7 +72,7 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
         {/* Restart Button */}
         <button
           onClick={onRestart}
-          className="px-6 py-3 bg-[#00838f] text-white font-medium rounded hover:bg-[#006064] transition-colors"
+          className="px-6 py-3 bg-[#00acc1] text-white font-medium rounded hover:bg-[#0097a7] transition-colors"
         >
           Take Another Test
         </button>
