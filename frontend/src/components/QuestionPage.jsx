@@ -73,9 +73,9 @@ const QuestionPage = ({
   const RadioButton = ({ selected, onClick, label }) => (
     <button
       onClick={onClick}
-      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
+      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all font-medium ${
         selected 
-          ? 'border-[#00838f] bg-[#00838f] text-white' 
+          ? 'border-[#00acc1] bg-[#00acc1] text-white' 
           : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400'
       }`}
     >
@@ -84,7 +84,10 @@ const QuestionPage = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#f0f0f0]">
+    <div className="min-h-screen bg-[#f5f5f5]">
+      {/* Top teal line */}
+      <div className="h-1 bg-[#00acc1]"></div>
+      
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -93,9 +96,9 @@ const QuestionPage = ({
           </h1>
           
           {/* Timer */}
-          <div className="flex items-center gap-2 text-gray-600">
-            <Clock className="w-5 h-5" />
-            <span className="font-mono text-lg">
+          <div className="flex items-center gap-2 text-gray-500">
+            <Clock className="w-5 h-5" strokeWidth={1.5} />
+            <span className="font-medium text-lg">
               {isTimed ? formatTime(timeRemaining) : '--:--'}
             </span>
           </div>
@@ -103,11 +106,11 @@ const QuestionPage = ({
           {/* Question counter and Close */}
           <div className="flex items-center gap-4">
             <span className="text-gray-600">
-              Question <strong>{questionIndex + 1}</strong> of {totalQuestions}
+              Question <span className="font-semibold">{questionIndex + 1}</span> of {totalQuestions}
             </span>
             <button
               onClick={onClose}
-              className="px-4 py-2 border-2 border-[#00838f] text-[#00838f] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
+              className="px-4 py-2 border-2 border-[#00acc1] text-[#00acc1] font-medium rounded hover:bg-[#e0f7fa] transition-colors"
             >
               Close
             </button>
