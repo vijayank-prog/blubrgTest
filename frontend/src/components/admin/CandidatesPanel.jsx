@@ -15,7 +15,7 @@ const CandidatesPanel = ({ credentials }) => {
 
   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
 
-  const fetchCandidates = async () => {
+  const fetchCandidates = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -37,11 +37,11 @@ const CandidatesPanel = ({ credentials }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [authHeader, filters]);
 
   useEffect(() => {
     fetchCandidates();
-  }, []);
+  }, [fetchCandidates]);
 
   const handleSearch = () => {
     fetchCandidates();
