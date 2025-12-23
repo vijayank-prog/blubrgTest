@@ -1,6 +1,20 @@
 import React, { useEffect } from 'react';
 import { Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 
+// RadioButton component defined outside to avoid re-creation on each render
+const RadioButton = ({ selected, onClick, label }) => (
+  <button
+    onClick={onClick}
+    className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all font-medium ${
+      selected 
+        ? 'border-[#00acc1] bg-[#00acc1] text-white' 
+        : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400'
+    }`}
+  >
+    {label}
+  </button>
+);
+
 const QuestionPage = ({ 
   questions,
   questionIndex, 
@@ -67,19 +81,6 @@ const QuestionPage = ({
       [questionIndex]: newAnswer
     });
   };
-
-  const RadioButton = ({ selected, onClick, label }) => (
-    <button
-      onClick={onClick}
-      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all font-medium ${
-        selected 
-          ? 'border-[#00acc1] bg-[#00acc1] text-white' 
-          : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400'
-      }`}
-    >
-      {label}
-    </button>
-  );
 
   return (
     <div className="min-h-screen bg-[#f5f5f5]">
@@ -157,7 +158,7 @@ const QuestionPage = ({
                   <span className="text-white text-xs font-bold">i</span>
                 </div>
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  Choose one <strong>most effective</strong> and one <strong>least effective</strong> action to take in response to the situation. Please make sure you've selected one of each before moving on.
+                  Choose one <strong>most effective</strong> and one <strong>least effective</strong> action to take in response to the situation. Please make sure you&apos;ve selected one of each before moving on.
                 </p>
               </div>
             </div>
