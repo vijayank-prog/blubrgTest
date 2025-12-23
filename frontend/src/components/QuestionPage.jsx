@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 
 // RadioButton component defined outside to avoid re-creation on each render
@@ -36,6 +36,28 @@ const QuestionPage = ({
   const currentAnswer = answers[questionIndex] || { mostEffective: null, leastEffective: null };
   
   const canProceed = currentAnswer.mostEffective !== null && currentAnswer.leastEffective !== null;
+
+  // Normalize options to always be an array with labels
+  const normalizedOptions = useMemo(() => {
+    if (!question || !question.options) return [];
+    
+    // If options is an array (new format)
+    if (Array.isArray(question.options)) {
+      const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      return question.options.map((opt, index) => ({
+        label: labels[index] || String(index + 1),
+        value: opt
+      }));
+    }
+    
+    // If options is an object (old format like {A: "...", B: "..."})
+    return Object.entries(question.options).map(([key, value]) => ({
+      label: key,
+      value: value
+    }));
+  }, [question]);
+
+  const optionLabels = normalizedOptions.map(opt => opt.label);
 
   // Format time as MM:SS
   const formatTime = (seconds) => {
@@ -131,17 +153,17 @@ const QuestionPage = ({
 
             {/* Answer Options Grid */}
             <div className="grid grid-cols-2 gap-4">
-              {Object.entries(question.options).map(([key, value]) => (
+              {normalizedOptions.map((option) => (
                 <div
-                  key={key}
+                  key={option.label}
                   className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm"
                 >
                   <div className="px-4 py-2 border-b border-gray-100">
-                    <span className="text-[#00acc1] font-semibold">{key}</span>
+                    <span className="text-[#00acc1] font-semibold">{option.label}</span>
                   </div>
                   <div className="p-4">
                     <p className="text-gray-700 text-sm leading-relaxed">
-                      {value}
+                      {option.value}
                     </p>
                   </div>
                 </div>
@@ -166,13 +188,13 @@ const QuestionPage = ({
             {/* Most Effective Selection */}
             <div className="mb-6">
               <h3 className="font-medium text-gray-700 mb-3">Most effective</h3>
-              <div className="flex gap-2">
-                {['A', 'B', 'C', 'D'].map((option) => (
+              <div className="flex gap-2 flex-wrap">
+                {optionLabels.map((label) => (
                   <RadioButton
-                    key={`most-${option}`}
-                    selected={currentAnswer.mostEffective === option}
-                    onClick={() => handleSelection('mostEffective', option)}
-                    label={option}
+                    key={`most-${label}`}
+                    selected={currentAnswer.mostEffective === label}
+                    onClick={() => handleSelection('mostEffective', label)}
+                    label={label}
                   />
                 ))}
               </div>
@@ -181,13 +203,13 @@ const QuestionPage = ({
             {/* Least Effective Selection */}
             <div className="mb-8">
               <h3 className="font-medium text-gray-700 mb-3">Least effective</h3>
-              <div className="flex gap-2">
-                {['A', 'B', 'C', 'D'].map((option) => (
+              <div className="flex gap-2 flex-wrap">
+                {optionLabels.map((label) => (
                   <RadioButton
-                    key={`least-${option}`}
-                    selected={currentAnswer.leastEffective === option}
-                    onClick={() => handleSelection('leastEffective', option)}
-                    label={option}
+                    key={`least-${label}`}
+                    selected={currentAnswer.leastEffective === label}
+                    onClick={() => handleSelection('leastEffective', label)}
+                    label={label}
                   />
                 ))}
               </div>
