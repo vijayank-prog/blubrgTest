@@ -1,21 +1,21 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { Clock, ArrowLeft, ArrowRight } from 'lucide-react';
-import { testData } from '../data/mockData';
 
 const QuestionPage = ({ 
+  questions,
   questionIndex, 
   onBack, 
   onNext, 
   onFinish, 
   onClose,
-  isTimed,
   answers,
   setAnswers,
   timeRemaining,
-  setTimeRemaining
+  setTimeRemaining,
+  onTimeUp
 }) => {
-  const question = testData.questions[questionIndex];
-  const totalQuestions = testData.totalQuestions;
+  const question = questions[questionIndex];
+  const totalQuestions = questions.length;
   const isLastQuestion = questionIndex === totalQuestions - 1;
   const isFirstQuestion = questionIndex === 0;
   
@@ -32,13 +32,11 @@ const QuestionPage = ({
 
   // Timer effect
   useEffect(() => {
-    if (!isTimed) return;
-    
     const timer = setInterval(() => {
       setTimeRemaining((prev) => {
-        if (prev <= 0) {
+        if (prev <= 1) {
           clearInterval(timer);
-          onFinish();
+          onTimeUp();
           return 0;
         }
         return prev - 1;
@@ -46,7 +44,7 @@ const QuestionPage = ({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isTimed, setTimeRemaining, onFinish]);
+  }, [setTimeRemaining, onTimeUp]);
 
   const handleSelection = (type, value) => {
     const newAnswer = { ...currentAnswer };
@@ -92,14 +90,14 @@ const QuestionPage = ({
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <h1 className="text-lg font-semibold text-gray-800">
-            {testData.title}
+            Situational Judgement Test 1
           </h1>
           
           {/* Timer */}
           <div className="flex items-center gap-2 text-gray-500">
             <Clock className="w-5 h-5" strokeWidth={1.5} />
             <span className="font-medium text-lg">
-              {isTimed ? formatTime(timeRemaining) : '--:--'}
+              {formatTime(timeRemaining)}
             </span>
           </div>
           
@@ -138,7 +136,7 @@ const QuestionPage = ({
                   className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm"
                 >
                   <div className="px-4 py-2 border-b border-gray-100">
-                    <span className="text-[#00838f] font-semibold">{key}</span>
+                    <span className="text-[#00acc1] font-semibold">{key}</span>
                   </div>
                   <div className="p-4">
                     <p className="text-gray-700 text-sm leading-relaxed">
