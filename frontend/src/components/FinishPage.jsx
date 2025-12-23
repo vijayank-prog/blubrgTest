@@ -1,35 +1,37 @@
 import React from 'react';
-import { CheckCircle } from 'lucide-react';
-import { testData } from '../data/mockData';
+import { CheckCircle, AlertTriangle } from 'lucide-react';
 
-const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
-  const totalQuestions = testData.totalQuestions;
+const FinishPage = ({ answers, onRestart, questions, autoSubmitted }) => {
+  const totalQuestions = questions ? questions.length : 6;
   const answeredQuestions = Object.keys(answers).length;
-  
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins} minutes ${secs} seconds`;
-  };
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center p-4">
       <div className="bg-white rounded-lg shadow-sm max-w-xl w-full p-8 text-center">
-        {/* Success Icon */}
+        {/* Icon */}
         <div className="flex justify-center mb-6">
-          <div className="w-20 h-20 rounded-full bg-[#e8f5e9] flex items-center justify-center">
-            <CheckCircle className="w-12 h-12 text-[#4caf50]" />
-          </div>
+          {autoSubmitted ? (
+            <div className="w-20 h-20 rounded-full bg-[#fff3e0] flex items-center justify-center">
+              <AlertTriangle className="w-12 h-12 text-[#ff9800]" />
+            </div>
+          ) : (
+            <div className="w-20 h-20 rounded-full bg-[#e8f5e9] flex items-center justify-center">
+              <CheckCircle className="w-12 h-12 text-[#4caf50]" />
+            </div>
+          )}
         </div>
         
         {/* Title */}
         <h1 className="text-2xl font-semibold text-gray-800 mb-2">
-          Test Completed!
+          {autoSubmitted ? 'Test Auto-Submitted' : 'Test Completed!'}
         </h1>
         
         {/* Subtitle */}
         <p className="text-gray-600 mb-8">
-          Thank you for completing the {testData.title}
+          {autoSubmitted 
+            ? 'Your test was automatically submitted due to tab switching or window focus change.'
+            : 'Thank you for completing the Situational Judgement Test'
+          }
         </p>
         
         {/* Summary Box */}
@@ -40,12 +42,12 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
               <span className="text-gray-600">Questions Answered:</span>
               <span className="font-medium text-gray-800">{answeredQuestions} / {totalQuestions}</span>
             </div>
-            {isTimed && (
-              <div className="flex justify-between">
-                <span className="text-gray-600">Time Used:</span>
-                <span className="font-medium text-gray-800">{formatTime(timeUsed)}</span>
-              </div>
-            )}
+            <div className="flex justify-between">
+              <span className="text-gray-600">Submission Type:</span>
+              <span className={`font-medium ${autoSubmitted ? 'text-orange-600' : 'text-green-600'}`}>
+                {autoSubmitted ? 'Auto-submitted' : 'Manual'}
+              </span>
+            </div>
           </div>
         </div>
         
@@ -56,7 +58,7 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
             <div className="font-medium text-gray-600">Question</div>
             <div className="font-medium text-gray-600">Most Effective</div>
             <div className="font-medium text-gray-600">Least Effective</div>
-            {testData.questions.map((_, index) => {
+            {Array.from({ length: totalQuestions }).map((_, index) => {
               const answer = answers[index] || { mostEffective: '-', leastEffective: '-' };
               return (
                 <React.Fragment key={index}>
@@ -69,13 +71,10 @@ const FinishPage = ({ answers, onRestart, timeUsed, isTimed }) => {
           </div>
         </div>
         
-        {/* Restart Button */}
-        <button
-          onClick={onRestart}
-          className="px-6 py-3 bg-[#00acc1] text-white font-medium rounded hover:bg-[#0097a7] transition-colors"
-        >
-          Take Another Test
-        </button>
+        {/* Message */}
+        <p className="text-gray-500 text-sm">
+          You may close this window now.
+        </p>
       </div>
     </div>
   );
