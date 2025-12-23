@@ -106,6 +106,17 @@ const QuestionPage = ({
 
   return (
     <div className="min-h-screen bg-[#f5f5f5]">
+      {/* Header with centered logo */}
+      <div className="bg-black py-3">
+        <div className="flex justify-center">
+          <img 
+            src="https://customer-assets.emergentagent.com/job_situation-test-ui/artifacts/cby1thqq_logo21.webp" 
+            alt="BluBridge Logo" 
+            className="h-10"
+          />
+        </div>
+      </div>
+      
       {/* Top teal line */}
       <div className="h-1 bg-[#00acc1]"></div>
       
