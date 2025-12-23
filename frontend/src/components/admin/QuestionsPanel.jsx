@@ -181,7 +181,7 @@ const QuestionsPanel = ({ credentials }) => {
           <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">Loading...</div>
         ) : questions.length === 0 ? (
           <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
-            No questions found. Click "Add Question" to create one.
+            No questions found. Click &quot;Add Question&quot; to create one.
           </div>
         ) : (
           questions.map((question, index) => (
