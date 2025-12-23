@@ -194,8 +194,12 @@ const RegistrationForm = ({ onStart }) => {
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="Phone"
+                maxLength={10}
                 className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:border-[#00acc1]"
               />
+              {phoneError && (
+                <p className="text-red-500 text-sm mt-1">{phoneError}</p>
+              )}
             </div>
 
             {error && (
